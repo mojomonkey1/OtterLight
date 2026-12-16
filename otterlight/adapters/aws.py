@@ -132,19 +132,19 @@ class AwsAdapter:
     def _config(self, accounts: set[str]) -> list[Fact]:
         cfg = self._client("config")
         out: list[Fact] = []
-        token = ""
+        cursor = None                      # Config's NextToken for the next page
         while True:
             kwargs = {"ConfigurationAggregatorName": self.config_aggregator,
                       "Filters": {"ComplianceType": "NON_COMPLIANT"}, "Limit": 1000}
-            if token:
-                kwargs["NextToken"] = token
+            if cursor:
+                kwargs["NextToken"] = cursor
             page = cfg.describe_aggregate_compliance_by_config_rules(**kwargs)
             for rule in page.get("AggregateComplianceByConfigRules", []):
                 if rule.get("AccountId") in accounts:
                     out.append(Fact(scope_id=f"aws:{rule['AccountId']}", kind="config_rule",
                                     ref=rule["ConfigRuleName"], status="NON_COMPLIANT"))
-            token = page.get("NextToken", "")
-            if not token:
+            cursor = page.get("NextToken")
+            if not cursor:
                 break
         for account in sorted(accounts):
             page = cfg.get_aggregate_discovered_resource_counts(
