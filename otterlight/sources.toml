@@ -14,6 +14,7 @@ allowed_hosts = [
   "www.ecfr.gov",
   "www.federalregister.gov",
   "www.iso.org",
+  "www.fedramp.gov",
 ]
 
 [sources.nist-800-53-r5]
@@ -27,6 +28,17 @@ watcher = "fedramp"
 rules = "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json"
 # Legacy Rev5 OSCAL baseline (pre-2026). Kept so the Moderate -> Class C rename is detected.
 legacy_moderate = "https://raw.githubusercontent.com/GSA/fedramp-automation/master/dist/content/rev5/baselines/json/FedRAMP_rev5_MODERATE-baseline_profile.json"
+
+[sources.fedramp-updates]
+watcher = "fedramp_feeds"
+# Public Notices (RFC outcomes, planned actions) and the site changelog, as RSS.
+notices = "https://www.fedramp.gov/notices/rss.xml"
+changelog = "https://www.fedramp.gov/changelog/rss.xml"
+
+[sources.fedramp-rfcs]
+watcher = "fedramp_rfcs"
+# Requests for Comment: proposed rules, open and closed. Alerts before rules take effect.
+index = "https://www.fedramp.gov/rfcs/"
 
 [sources.hipaa]
 watcher = "ecfr"
