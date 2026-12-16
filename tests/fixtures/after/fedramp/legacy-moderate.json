@@ -1,0 +1,23 @@
+{
+  "profile": {
+    "uuid": "00000000-0000-4000-8000-000000000001",
+    "metadata": {
+      "title": "FedRAMP Rev 5 Moderate Baseline",
+      "version": "fixture-legacy"
+    },
+    "imports": [
+      {
+        "href": "#catalog",
+        "include-controls": [
+          {
+            "with-ids": [
+              "ac-2",
+              "si-2",
+              "sa-15"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

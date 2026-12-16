@@ -1,0 +1,78 @@
+{
+  "info": {
+    "title": "FedRAMP Consolidated Rules (fixture)",
+    "description": "fixture",
+    "version": "01",
+    "last_updated": "2026-06-24",
+    "meta": {
+      "generated": "fixture",
+      "baseline": "fixture",
+      "source": "fixture",
+      "profiles": []
+    }
+  },
+  "FRD": {
+    "FRD": {
+      "info": {},
+      "data": {
+        "all": {}
+      }
+    }
+  },
+  "KSI": {},
+  "FRR": {
+    "FRC": {
+      "info": {
+        "document_status": "stable"
+      },
+      "data": {
+        "rev5": {
+          "CSO": {
+            "applicability": {
+              "classes": [
+                "a",
+                "b",
+                "c",
+                "d"
+              ]
+            },
+            "FRC-CSO-FCP": {
+              "name": "FedRAMP Certification Profile",
+              "affects": [
+                "Providers"
+              ],
+              "statement": "Fixture text for the certification profile rule.",
+              "force": "MUST",
+              "updated": [
+                {
+                  "date": "2026-06-24",
+                  "comment": "Official launch."
+                }
+              ]
+            },
+            "FRC-CCL-UCC": {
+              "name": "Upgrading Certification Class",
+              "affects": [
+                "Providers"
+              ],
+              "varies_by_class": {
+                "b": {
+                  "statement": "Fixture: B may upgrade to C or D."
+                },
+                "c": {
+                  "statement": "Fixture: C may upgrade to D."
+                }
+              },
+              "updated": [
+                {
+                  "date": "2026-06-24",
+                  "comment": "Official launch."
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

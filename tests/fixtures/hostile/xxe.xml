@@ -1,0 +1,3 @@
+<?xml version="1.0"?>
+<!DOCTYPE d [<!ENTITY x SYSTEM "file:///etc/passwd">]>
+<DIV5 N="164" TYPE="PART"><DIV8 N="164.999" TYPE="SECTION"><HEAD>X</HEAD><P>&x;</P></DIV8></DIV5>

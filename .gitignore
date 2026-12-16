@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.venv/
+dist/
+build/
+*.egg-info/
+# local snapshot store and run output
+.otterlight/
+reports/
+# never commit credentials
+.env
+*.pem
+*credentials*

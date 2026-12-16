@@ -1,0 +1,49 @@
+# OtterLight framework sources.
+#
+# Every URL here must be on the allowlist below. The fetcher refuses anything else,
+# including redirects to hosts that are not listed.
+# Prefer machine-readable feeds. Web pages are only used where no feed exists (ISO).
+
+[fetch]
+user_agent = "OtterLight/0.1 (+https://github.com/mojomonkey1/OtterLight)"
+timeout_seconds = 30
+max_bytes = 52428800          # 50 MB per document
+respect_robots_txt = true
+allowed_hosts = [
+  "raw.githubusercontent.com",
+  "www.ecfr.gov",
+  "www.federalregister.gov",
+  "www.iso.org",
+]
+
+[sources.nist-800-53-r5]
+watcher = "nist"
+# NIST's official OSCAL catalog for SP 800-53 Rev 5.
+catalog = "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json"
+
+[sources.fedramp]
+watcher = "fedramp"
+# FedRAMP Consolidated Rules (2026+). FedRAMP says this machine-readable file is authoritative.
+rules = "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json"
+# Legacy Rev5 OSCAL baseline (pre-2026). Kept so the Moderate -> Class C rename is detected.
+legacy_moderate = "https://raw.githubusercontent.com/GSA/fedramp-automation/master/dist/content/rev5/baselines/json/FedRAMP_rev5_MODERATE-baseline_profile.json"
+
+[sources.hipaa]
+watcher = "ecfr"
+title = 45
+parts = [160, 164]
+
+[sources.hipaa-rulemaking]
+watcher = "federal_register"
+term = "HIPAA"
+agency = "health-and-human-services-department"
+
+[sources.iso]
+watcher = "iso"
+# ISO catalog pages. We read only status, edition and stage, never standard text.
+# Confirm these page IDs on first run; ISO occasionally moves pages.
+pages = [
+  "https://www.iso.org/standard/27001",
+  "https://www.iso.org/standard/88435.html",
+  "https://www.iso.org/standard/42001",
+]
