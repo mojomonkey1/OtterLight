@@ -18,8 +18,12 @@ class Paginator:
 class FakeOrganizations:
     """Root -> OU 'Gov' (tagged) -> account 111; root -> account 999 (suspended)."""
 
-    tags = {"r-1": [], "ou-gov": [{"Key": "otterlight-fw-fedramp-rev5-c", "Value": "in-scope"}],
-            "111111111111": [{"Key": "otterlight-owner", "Value": "gov-team"}]}
+    def __init__(self):
+        self.tags = {
+            "r-1": [],
+            "ou-gov": [{"Key": "otterlight-fw-fedramp-rev5-c", "Value": "in-scope"}],
+            "111111111111": [{"Key": "otterlight-owner", "Value": "gov-team"}],
+        }
 
     def list_roots(self):
         return {"Roots": [{"Id": "r-1", "Name": "Root"}]}
