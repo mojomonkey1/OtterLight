@@ -13,8 +13,8 @@ which is what makes the fixtures trustworthy.
 from __future__ import annotations
 
 import hashlib
-from dataclasses import dataclass
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing import Protocol
 
 from lxml import etree  # nosec B410 - only used through safe_xml() below
