@@ -16,7 +16,7 @@ import hashlib
 from dataclasses import dataclass
 from typing import Callable, Protocol
 
-from lxml import etree
+from lxml import etree  # nosec B410 - only used through safe_xml() below
 
 from ..models import NormalizedDoc, SourceRef
 
@@ -56,7 +56,7 @@ def safe_xml(body: bytes) -> etree._Element:
         resolve_entities=False, no_network=True, load_dtd=False, huge_tree=False,
         remove_comments=True,
     )
-    return etree.fromstring(body, parser=parser)
+    return etree.fromstring(body, parser=parser)  # nosec B320 - hardened parser above
 
 
 def squash(text: str) -> str:

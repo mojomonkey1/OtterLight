@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import re
 
-from lxml import html
+from lxml import html  # nosec B410 - HTML only; no entities or DTDs are processed
 
 from ..models import Item, NormalizedDoc
 from .base import Getter, Raw, squash
@@ -46,7 +46,7 @@ class IsoWatcher:
 
 
 def parse_page(raw: Raw) -> Item | None:
-    tree = html.fromstring(raw.body)
+    tree = html.fromstring(raw.body)  # nosec B320 - HTML parser, no XML entity expansion
     for bad in tree.xpath("//script|//style"):
         bad.drop_tree()
     text = squash(tree.text_content())
