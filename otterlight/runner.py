@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import tomllib
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from importlib import resources
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -76,7 +76,7 @@ def run_one(framework: str, config: dict, store: SnapshotStore, get: Getter,
     if problems:
         raise RuntimeError(f"snapshot history failed verification: {problems[0]}")
     watcher = build_watcher(framework, config)
-    when = retrieved_at or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    when = retrieved_at or datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     raws = watcher.collect(get)
     doc = watcher.parse(raws, when)
     previous = store.latest(framework)

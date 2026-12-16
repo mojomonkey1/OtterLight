@@ -78,7 +78,7 @@ class FedrampWatcher:
                         if RULE_ID.match(rule_id) and isinstance(rule, dict):
                             item = _rule_item(rule_id, rule, doc_key, track, subset_key,
                                               subset_classes)
-                            classes_seen.update(_classes(list((rule.get("varies_by_class") or {}))))
+                            classes_seen.update(_classes(list(rule.get("varies_by_class") or {})))
                             key = rule_id if rule_id not in items else f"{rule_id}@{track}"
                             items[key] = item.model_copy(update={"id": key})
 

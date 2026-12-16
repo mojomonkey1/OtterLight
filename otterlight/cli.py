@@ -78,7 +78,7 @@ def main(argv: list[str] | None = None) -> int:
         get = replay_getter(Path(args.replay) / name) if args.replay else live_getter(config)
         try:
             results.append(run_one(name, config, store, get, args.retrieved_at))
-        except Exception as exc:  # one broken source must not hide the others
+        except Exception as exc:  # noqa: BLE001 - one broken source must not hide the others
             failures.append(f"{name}: {type(exc).__name__}: {exc}")
 
     report = to_json(results) if args.json else to_markdown(results)

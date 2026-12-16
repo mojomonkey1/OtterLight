@@ -133,7 +133,7 @@ def test_snapshot_tampering_is_detected(config, store):
                 replay_getter(FIXTURES / phase / "nist-800-53-r5"), f"2026-0{1 if phase == 'before' else 2}-01T00:00:00Z")
     assert store.verify("nist-800-53-r5") == []
 
-    first = sorted((store.root / "nist-800-53-r5").glob("*.json"))[0]
+    first = min((store.root / "nist-800-53-r5").glob("*.json"))
     os.chmod(first, 0o644)
     first.write_text(first.read_text().replace("5.1.1", "5.1.2"))
     problems = store.verify("nist-800-53-r5")
@@ -145,7 +145,7 @@ def test_snapshot_deletion_is_detected(config, store):
     for i, phase in enumerate(("before", "after")):
         run_one("nist-800-53-r5", config, store,
                 replay_getter(FIXTURES / phase / "nist-800-53-r5"), f"2026-0{i + 1}-01T00:00:00Z")
-    first = sorted((store.root / "nist-800-53-r5").glob("*.json"))[0]
+    first = min((store.root / "nist-800-53-r5").glob("*.json"))
     os.chmod(first, 0o644)
     first.unlink()
     assert any("missing" in p for p in store.verify("nist-800-53-r5"))
