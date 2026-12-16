@@ -1,0 +1,29 @@
+{
+  "cloud": "aws",
+  "_comment": "A made-up AWS organization for tests and demos. Account IDs, names and findings are fixtures.",
+  "scopes": [
+    {"id": "aws:r-root", "kind": "root", "name": "Root", "labels": {}},
+    {"id": "aws:ou-gov", "kind": "group", "name": "Government", "parent_id": "aws:r-root",
+     "labels": {"otterlight-fw-fedramp-rev5-c": "in-scope", "otterlight-fw-nist-800-53-r5": "in-scope",
+                "otterlight-owner": "govcloud-team"}},
+    {"id": "aws:111111111111", "kind": "account", "name": "gov-prod", "parent_id": "aws:ou-gov", "labels": {}},
+    {"id": "aws:222222222222", "kind": "account", "name": "gov-legacy", "parent_id": "aws:ou-gov",
+     "labels": {"otterlight-fw-fedramp-moderate": "in-scope", "otterlight-fw-nist-800-53-r5": "out-of-scope"}},
+    {"id": "aws:ou-health", "kind": "group", "name": "Health", "parent_id": "aws:r-root",
+     "labels": {"otterlight-fw-hipaa": "in-scope"}},
+    {"id": "aws:333333333333", "kind": "account", "name": "patient-portal", "parent_id": "aws:ou-health",
+     "labels": {"otterlight-fw-iso27001": "in-scope", "otterlight-owner": "health-team"}},
+    {"id": "aws:ou-sandbox", "kind": "group", "name": "Sandbox", "parent_id": "aws:r-root",
+     "labels": {"otterlight-exclude": "true"}},
+    {"id": "aws:444444444444", "kind": "account", "name": "sandbox-1", "parent_id": "aws:ou-sandbox",
+     "labels": {"otterlight-fw-hipaa": "in-scope"}},
+    {"id": "aws:555555555555", "kind": "account", "name": "shared-services", "parent_id": "aws:r-root", "labels": {}}
+  ],
+  "facts": [
+    {"scope_id": "aws:111111111111", "kind": "securityhub_control", "ref": "Inspector.1", "status": "FAILED",
+     "count": 3, "related": ["NIST.800-53.r5 RA-5", "NIST.800-53.r5 SI-2"]},
+    {"scope_id": "aws:111111111111", "kind": "securityhub_control", "ref": "IAM.6", "status": "FAILED",
+     "count": 1, "related": ["NIST.800-53.r5 IA-2(1)"]},
+    {"scope_id": "aws:333333333333", "kind": "config_rule", "ref": "cloudtrail-enabled", "status": "NON_COMPLIANT"}
+  ]
+}

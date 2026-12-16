@@ -87,6 +87,19 @@ def run_one(framework: str, config: dict, store: SnapshotStore, get: Getter,
     return RunResult(framework, doc, changes, path)
 
 
+def latest_changes(config: dict, store: SnapshotStore) -> dict[str, list[ChangeRecord]]:
+    """What changed between the last two snapshots of every source."""
+    out = {}
+    for name in config["sources"]:
+        problems = store.verify(name)
+        if problems:
+            raise RuntimeError(f"{name}: snapshot history failed verification: {problems[0]}")
+        before, after = store.previous_and_latest(name)
+        if after is not None:
+            out[name] = diff(before, after)
+    return out
+
+
 def check_config(config: dict) -> list[str]:
     """Problems with the config: unknown watchers, or URLs the allowlist would refuse."""
     problems = []

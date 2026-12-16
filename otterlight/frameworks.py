@@ -31,3 +31,22 @@ LEGACY_FRAMEWORK_IDS: dict[str, str] = {
     "fedramp-moderate": "fedramp-rev5-c",
     "fedramp-high": "fedramp-rev5-d",
 }
+
+
+# Framework IDs customers can put on their accounts, and the watched sources that feed
+# each one. FedRAMP baselines are built from NIST SP 800-53, so a NIST change matters to
+# FedRAMP accounts too. Proposals (RFCs, notices) are included so alerts arrive early.
+_FEDRAMP_SOURCES = ("fedramp", "fedramp-rfcs", "fedramp-updates", "nist-800-53-r5")
+
+FRAMEWORKS: dict[str, dict] = {
+    "nist-800-53-r5": {"name": "NIST SP 800-53 Rev 5", "sources": ("nist-800-53-r5",)},
+    "hipaa": {"name": "HIPAA", "sources": ("hipaa", "hipaa-rulemaking")},
+    "iso27001": {"name": "ISO/IEC 27001", "sources": ("iso",)},
+    "iso42001": {"name": "ISO/IEC 42001", "sources": ("iso",)},
+}
+for _track in ("rev5", "20x"):
+    for _cls in "abcd":
+        FRAMEWORKS[f"fedramp-{_track}-{_cls}"] = {
+            "name": f"FedRAMP {_track} Class {_cls.upper()}", "sources": _FEDRAMP_SOURCES,
+            "track": _track, "class": _cls,
+        }

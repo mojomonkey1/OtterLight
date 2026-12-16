@@ -1,4 +1,4 @@
-"""Command line: `otterlight sources | watch | verify | doctor`."""
+"""Command line: `otterlight sources | watch | verify | doctor | scope | impact`."""
 
 from __future__ import annotations
 
@@ -8,7 +8,18 @@ from pathlib import Path
 
 from . import __version__
 from .report import to_json, to_markdown
-from .runner import check_config, live_getter, load_config, replay_getter, run_one
+from .runner import (
+    check_config,
+    latest_changes,
+    live_getter,
+    load_config,
+    replay_getter,
+    run_one,
+)
+from .scope.impact import match
+from .scope.mapping import resolve
+from .scope.mappings import MappingError, load_mappings
+from .scope.report import impact_json, impact_markdown, scope_markdown
 from .store import SnapshotStore
 
 
@@ -31,7 +42,18 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--out", help="also write the report to this file")
 
     sub.add_parser("verify", help="check every snapshot hash chain for tampering")
-    sub.add_parser("doctor", help="check the config and the snapshot folder")
+    d = sub.add_parser("doctor", help="check the config, the snapshot folder and (optionally) a cloud")
+    _cloud_args(d, required=False)
+
+    s = sub.add_parser("scope", help="show which frameworks apply to which cloud accounts")
+    _cloud_args(s)
+    s.add_argument("--out", help="also write the report to this file")
+
+    i = sub.add_parser("impact", help="match the latest framework changes to your accounts")
+    _cloud_args(i)
+    i.add_argument("--mappings", help="your clause/control-to-cloud-check mapping (CSV)")
+    i.add_argument("--json", action="store_true", help="print JSON instead of markdown")
+    i.add_argument("--out", help="also write the report to this file")
 
     args = parser.parse_args(argv)
     config = load_config(args.config)
@@ -48,6 +70,8 @@ def main(argv: list[str] | None = None) -> int:
             Path(args.store).mkdir(parents=True, exist_ok=True)
         except OSError as exc:
             problems.append(f"snapshot folder not writable: {exc}")
+        if args.adapter:
+            problems += [f"{args.adapter}: {p}" for p in _adapter(args).doctor()]
         for p in problems:
             print(f"PROBLEM: {p}")
         print("OK" if not problems else f"{len(problems)} problem(s)")
@@ -62,6 +86,25 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"{name}: {p}")
         print("All snapshot chains intact." if not bad else f"{bad} problem(s) found.")
         return 0 if not bad else 1
+
+    if args.command == "scope":
+        report = resolve(_adapter(args).scopes())
+        return _emit(scope_markdown(report), args.out, 1 if report.problems else 0)
+
+    if args.command == "impact":
+        rows = []
+        if args.mappings:
+            try:
+                rows = load_mappings(Path(args.mappings).read_text(encoding="utf-8"))
+            except MappingError as exc:
+                print(f"Mapping file rejected: {exc}", file=sys.stderr)
+                return 2
+        adapter = _adapter(args)
+        report = resolve(adapter.scopes())
+        facts = adapter.facts([a.scope.id for a in report.in_scope])
+        impacts = match(latest_changes(config, store), report, facts, rows)
+        text = impact_json(impacts) if args.json else impact_markdown(impacts, report)
+        return _emit(text, args.out, 0)
 
     # watch
     problems = check_config(config)
@@ -90,6 +133,37 @@ def main(argv: list[str] | None = None) -> int:
     for f in failures:
         print(f"FAILED {f}", file=sys.stderr)
     return 1 if failures else 0
+
+
+def _cloud_args(p: argparse.ArgumentParser, required: bool = True) -> None:
+    p.add_argument("--adapter", choices=["aws", "fixture"], required=required,
+                   help="where to read accounts from")
+    p.add_argument("--fixture", help="saved scopes and facts (JSON) for --adapter fixture")
+    p.add_argument("--aws-profile", help="AWS named profile (default: the usual AWS chain)")
+    p.add_argument("--aws-region", help="AWS region for Security Hub and Config")
+    p.add_argument("--config-aggregator", default="",
+                   help="AWS Config aggregator name (optional)")
+    p.add_argument("--no-security-hub", action="store_true",
+                   help="don't read Security Hub findings")
+
+
+def _adapter(args):
+    if args.adapter == "fixture":
+        from .adapters.fixture import FixtureAdapter
+        if not args.fixture:
+            raise SystemExit("--adapter fixture needs --fixture FILE")
+        return FixtureAdapter(args.fixture)
+    from .adapters.aws import AwsAdapter, boto3_clients
+    return AwsAdapter(boto3_clients(args.aws_profile, args.aws_region),
+                      config_aggregator=args.config_aggregator,
+                      use_security_hub=not args.no_security_hub)
+
+
+def _emit(text: str, out: str | None, code: int) -> int:
+    print(text)
+    if out:
+        Path(out).write_text(text, encoding="utf-8")
+    return code
 
 
 if __name__ == "__main__":

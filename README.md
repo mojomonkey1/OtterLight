@@ -8,7 +8,7 @@ what you could do about it.
 Security is serious, but it doesn't have to be boring. OtterLight does the tedious part
 (reading changelogs every week) so GRC people can spend their time on judgment.
 
-> **Status:** Milestone 1 of 4 (framework watchers and diffs). Open source showcase, not a
+> **Status:** Milestone 2 of 4 (AWS accounts and impact matching). Open source showcase, not a
 > commercial product. See the [design doc](docs/design.md).
 
 ## What it does today
@@ -33,6 +33,30 @@ Each run saves a snapshot, compares it with the last one, and prints a report li
   for 2026 replaced the Moderate impact level with Class C.
 ```
 
+## Which accounts does a change affect?
+
+Label your AWS accounts or OUs with the frameworks they follow (plain Organizations tags,
+e.g. `otterlight-fw-fedramp-rev5-c = in-scope`). OtterLight then matches each change to
+the accounts it affects, along with what it already sees there:
+
+```
+## modified: `SI-2` (nist-800-53-r5)
+- **gov-prod** `aws:111111111111` (FedRAMP rev5 Class C, NIST SP 800-53 Rev 5, owner govcloud-team)
+  - related now: `securityhub_control` `Inspector.1` FAILED x3
+  - your mapping: SI-2 -> `securityhub_control` `Inspector.1`: Vulnerability scanning evidence
+```
+
+* **Inheritance:** a label on an OU covers every account in it; an account can opt out.
+* **Unscoped accounts are always reported.** Silent gaps are how audits go wrong.
+* **Legacy labels still work but warn.** `fedramp-moderate` maps to `fedramp-rev5-c`.
+* **Evidence, not guesses:** Security Hub publishes which NIST 800-53 requirements each
+  control relates to, and your own uploaded mapping links any control (including ISO
+  clauses) to the checks you use as evidence.
+* **Read-only twice over:** a read-only IAM role that also denies data reads, plus a code
+  guard that blocks any write call. Setup: [infra/aws/README.md](infra/aws/README.md).
+
+Azure and GCP adapters plug into the same interface (`otterlight/adapters/base.py`).
+
 ## Try it in two minutes (no cloud account needed)
 
 ```bash
@@ -43,6 +67,11 @@ pip install -e ".[dev]"
 # Replay the saved "before" and "after" fixtures to see a real report
 otterlight --store /tmp/ol watch --replay tests/fixtures/before
 otterlight --store /tmp/ol watch --replay tests/fixtures/after
+
+# See which made-up accounts those changes affect
+otterlight scope  --adapter fixture --fixture tests/fixtures/cloud/aws-org.json
+otterlight --store /tmp/ol impact --adapter fixture --fixture tests/fixtures/cloud/aws-org.json \
+  --mappings tests/fixtures/cloud/mappings.csv
 
 # Check that no snapshot has been tampered with
 otterlight --store /tmp/ol verify
@@ -69,7 +98,10 @@ otterlight/
   diff.py         deterministic change records
   store.py        hash-chained snapshot store
   report.py       markdown and JSON reports
-  cli.py          otterlight sources | watch | verify | doctor
+  adapters/       cloud adapters: base interface, aws, fixture, read-only guard
+  scope/          labels -> frameworks, customer mappings, change -> account impact
+  cli.py          otterlight sources | watch | verify | doctor | scope | impact
+infra/aws/        read-only role (CloudFormation) and setup guide
 tests/
   fixtures/       before/after replays + hostile inputs
 ```
@@ -78,7 +110,8 @@ tests/
 
 1. ✅ **Watchers and diffs.** Gate: replay finds the NIST 5.2.0 controls and the FedRAMP
    Class C rename.
-2. **Cloud adapters.** AWS first, then Azure and GCP. Labels map accounts to frameworks.
+2. ✅ **Cloud adapters, AWS first.** Gate: every change maps to the right labeled accounts
+   (fixture org). Next: a run against a real AWS org, then Azure and GCP adapters.
 3. **Analysis with Claude** (Bedrock, Microsoft Foundry, or Vertex AI). Tool-less calls,
    schema-validated output, citations checked against the snapshot.
 4. **Weekly digest and deploy.** Email digest, Terraform modules, demo run.

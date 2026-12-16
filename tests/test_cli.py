@@ -48,3 +48,34 @@ def test_one_failing_source_does_not_hide_others(tmp_path, capsys):
 
 def test_doctor_passes(tmp_path):
     assert main(["--store", str(tmp_path / "s"), "doctor"]) == 0
+
+
+def test_cli_scope_and_impact_with_fixture_org(tmp_path, capsys):
+    cloud = FIXTURES / "cloud"
+    store = str(tmp_path / "snap")
+    for phase in ("before", "after"):
+        main(["--store", store, "watch", "--replay", str(FIXTURES / phase),
+              "--retrieved-at", f"2026-{'01' if phase == 'before' else '12'}-01T00:00:00Z"])
+    capsys.readouterr()
+
+    assert main(["scope", "--adapter", "fixture", "--fixture", str(cloud / "aws-org.json")]) == 0
+    scope = capsys.readouterr().out
+    assert "## Unscoped accounts" in scope and "shared-services" in scope
+    assert "relabel as otterlight-fw-fedramp-rev5-c" in scope
+
+    assert main(["--store", store, "impact", "--adapter", "fixture",
+                 "--fixture", str(cloud / "aws-org.json"),
+                 "--mappings", str(cloud / "mappings.csv")]) == 0
+    impact = capsys.readouterr().out
+    assert "## renamed: `class:c` (fedramp)" in impact
+    assert "related now: `securityhub_control` `Inspector.1` FAILED x3" in impact
+
+
+def test_cli_rejects_bad_mapping_file(tmp_path, capsys):
+    bad = tmp_path / "bad.csv"
+    bad.write_text("framework,control_id,cloud,check_type,check_ref,note\n"
+                   "hipaa,164.308,aws,config_rule,r,=cmd\n")
+    code = main(["--store", str(tmp_path / "s"), "impact", "--adapter", "fixture",
+                 "--fixture", str(FIXTURES / "cloud" / "aws-org.json"), "--mappings", str(bad)])
+    assert code == 2
+    assert "formula injection" in capsys.readouterr().err

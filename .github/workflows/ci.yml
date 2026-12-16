@@ -31,13 +31,17 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,aws]"
       - name: Tests
         run: pytest -q
       - name: Lint
         run: ruff check .
       - name: Static security scan
         run: bandit -q -r otterlight
+      - name: Infrastructure-as-code scan
+        run: |
+          pip install checkov
+          checkov -d infra --quiet --compact
       - name: Dependency audit
         run: pip-audit --skip-editable
       - name: Secret scan

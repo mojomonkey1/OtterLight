@@ -1,0 +1,3 @@
+framework,control_id,cloud,check_type,check_ref,note
+iso27001,A.8.15,aws,config_rule,cloudtrail-enabled,Logging must be on in every account
+nist-800-53-r5,SI-2,aws,securityhub_control,Inspector.1,Vulnerability scanning evidence
