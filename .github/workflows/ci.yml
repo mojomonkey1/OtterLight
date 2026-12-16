@@ -38,12 +38,14 @@ jobs:
         run: ruff check .
       - name: Static security scan
         run: bandit -q -r otterlight
-      - name: Infrastructure-as-code scan
-        run: |
-          pip install checkov
-          checkov -d infra --quiet --compact
       - name: Dependency audit
         run: pip-audit --skip-editable
+      - name: Infrastructure-as-code scan
+        # In its own virtualenv, so checkov's dependencies don't mix with OtterLight's.
+        run: |
+          python -m venv /tmp/checkov
+          /tmp/checkov/bin/pip install -q checkov
+          /tmp/checkov/bin/checkov -d infra --quiet --compact
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:
