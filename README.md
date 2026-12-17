@@ -17,6 +17,7 @@ Security is serious, but it doesn't have to be boring. OtterLight does the tedio
 | --- | --- | --- |
 | NIST SP 800-53 Rev 5 | NIST's official OSCAL catalog (JSON) | Controls added, withdrawn, reworded, or with new parameters |
 | FedRAMP | The Consolidated Rules file (FedRAMP says it's authoritative) + the legacy Rev5 baseline | New or changed rules on every track and class, KSIs, renames like Moderate → Class C |
+| FedRAMP (coming) | Public Notices and changelog RSS feeds, the RFC index | New proposed rules (RFCs), RFCs closing, notices of outcomes and planned actions |
 | HIPAA (in force) | eCFR API, 45 CFR Parts 160 and 164 | Any section of the regulation text changes |
 | HIPAA (coming) | Federal Register API | New proposed or final rules |
 | ISO/IEC 27001, 42001 | ISO catalog pages, **status only** | New editions, amendments, review or withdrawal (no ISO text is ever stored) |
@@ -64,7 +65,7 @@ otterlight watch --out reports/latest.md
 ```
 otterlight/
   fetch.py        the only code that touches the internet
-  watchers/       one per source: nist, fedramp, ecfr, federal_register, iso
+  watchers/       one per source: nist, fedramp, fedramp_updates, ecfr, federal_register, iso
   diff.py         deterministic change records
   store.py        hash-chained snapshot store
   report.py       markdown and JSON reports

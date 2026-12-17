@@ -20,5 +20,7 @@ https://claude.ai/code/artifact/2b6eeb57-ad64-4ea7-a60d-b199f1282efb
   `otterlight/frameworks.py`, each with the reason that appears in the alert.
 * FedRAMP sections we don't parse field by field yet (definitions, KSIs, control
   guidance) are fingerprinted as a whole, so any change to them still raises an alert.
-* Still to do in Milestone 1 follow-ups: FedRAMP RFC and notice tracking, and a first live
-  run to confirm each source's real format (especially the ISO page IDs).
+* FedRAMP proposals are watched too: RFCs (open and closed), Public Notices and the
+  changelog, so alerts can arrive before a rule takes effect.
+* Still to do: a first live run to confirm each source's real format (especially the ISO
+  page IDs and the FedRAMP RFC page layout).
