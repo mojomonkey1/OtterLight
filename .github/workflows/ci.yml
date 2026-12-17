@@ -31,7 +31,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,aws]"
       - name: Tests
         run: pytest -q
       - name: Lint
@@ -40,6 +40,12 @@ jobs:
         run: bandit -q -r otterlight
       - name: Dependency audit
         run: pip-audit --skip-editable
+      - name: Infrastructure-as-code scan
+        # In its own virtualenv, so checkov's dependencies don't mix with OtterLight's.
+        run: |
+          python -m venv /tmp/checkov
+          /tmp/checkov/bin/pip install -q checkov
+          /tmp/checkov/bin/checkov -d infra --quiet --compact
       - name: Secret scan
         uses: gitleaks/gitleaks-action@v2
         env:

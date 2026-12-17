@@ -13,6 +13,16 @@ https://claude.ai/code/artifact/2b6eeb57-ad64-4ea7-a60d-b199f1282efb
 | First cloud | AWS. Azure and GCP adapters follow. |
 | OtterPocket evidence export | Later. |
 
+## Milestone 2 notes (AWS)
+
+* OtterLight reads the org through org-wide views it doesn't have to build: Organizations
+  (accounts, OUs, tags), Security Hub as delegated admin, and an optional Config
+  aggregator. That needs one read-only role in one account, and none in member accounts.
+  (The design doc's per-account role stays an option for orgs without those services.)
+* NIST changes also reach FedRAMP accounts, because FedRAMP baselines are built on
+  SP 800-53. FedRAMP 20x rules don't hit Rev5 accounts, and class-specific rules only hit
+  accounts in that class.
+
 ## Milestone 1 notes
 
 * Change detection is deterministic and lives in `otterlight/diff.py`.

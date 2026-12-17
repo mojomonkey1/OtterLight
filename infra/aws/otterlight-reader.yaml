@@ -1,0 +1,107 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  OtterLight read-only role (Milestone 2). Deploy in the account where OtterLight runs:
+  the organization's management account, or an account that is the delegated
+  administrator for AWS Organizations, Security Hub and AWS Config. Grants metadata reads
+  only, and explicitly denies reading data contents and secrets.
+
+Parameters:
+  RoleName:
+    Type: String
+    Default: OtterLightReader
+  TrustedPrincipalArn:
+    Type: String
+    Default: ""
+    Description: >
+      Optional. An IAM role or user ARN allowed to assume this role (for running OtterLight
+      from your laptop or CI). Leave empty to allow only the EC2 instance profile.
+  ExternalId:
+    Type: String
+    Default: ""
+    NoEcho: true
+    Description: Required when TrustedPrincipalArn is set. Any long random string.
+
+Conditions:
+  HasTrustedPrincipal: !Not [!Equals [!Ref TrustedPrincipalArn, ""]]
+
+Rules:
+  ExternalIdWithPrincipal:
+    RuleCondition: !Not [!Equals [!Ref TrustedPrincipalArn, ""]]
+    Assertions:
+      - Assert: !Not [!Equals [!Ref ExternalId, ""]]
+        AssertDescription: ExternalId is required when TrustedPrincipalArn is set.
+
+Resources:
+  Role:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      MaxSessionDuration: 3600
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: ec2.amazonaws.com }
+            Action: sts:AssumeRole
+          - !If
+            - HasTrustedPrincipal
+            - Effect: Allow
+              Principal: { AWS: !Ref TrustedPrincipalArn }
+              Action: sts:AssumeRole
+              Condition:
+                StringEquals: { "sts:ExternalId": !Ref ExternalId }
+            - !Ref AWS::NoValue
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore   # SSM access, no SSH
+      Policies:
+        - PolicyName: OtterLightReadMetadata
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Sid: OrganizationsStructureAndTags
+                Effect: Allow
+                Action:
+                  - organizations:DescribeOrganization
+                  - organizations:ListRoots
+                  - organizations:ListOrganizationalUnitsForParent
+                  - organizations:ListAccountsForParent
+                  - organizations:ListTagsForResource
+                Resource: "*"
+              - Sid: SecurityHubFindings
+                Effect: Allow
+                Action:
+                  - securityhub:DescribeHub
+                  - securityhub:GetFindings
+                Resource: "*"
+              - Sid: ConfigAggregatorReads
+                Effect: Allow
+                Action:
+                  - config:DescribeConfigurationAggregators
+                  - config:DescribeAggregateComplianceByConfigRules
+                  - config:GetAggregateDiscoveredResourceCounts
+                Resource: "*"
+              - Sid: NeverReadDataOrSecrets
+                Effect: Deny
+                Action:
+                  - s3:GetObject*
+                  - secretsmanager:GetSecretValue
+                  - ssm:GetParameter*
+                  - kms:Decrypt
+                  - dynamodb:GetItem
+                  - dynamodb:BatchGetItem
+                  - dynamodb:Query
+                  - dynamodb:Scan
+                  - logs:GetLogEvents
+                  - logs:FilterLogEvents
+                Resource: "*"
+
+  InstanceProfile:
+    Type: AWS::IAM::InstanceProfile
+    Properties:
+      Roles: [!Ref Role]
+
+Outputs:
+  RoleArn:
+    Value: !GetAtt Role.Arn
+  InstanceProfileName:
+    Value: !Ref InstanceProfile

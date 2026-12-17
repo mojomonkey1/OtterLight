@@ -44,6 +44,16 @@ class SnapshotStore:
         record = json.loads(files[-1].read_text(encoding="utf-8"))
         return NormalizedDoc.model_validate(record["doc"])
 
+    def previous_and_latest(self, framework: str) -> tuple[NormalizedDoc | None,
+                                                           NormalizedDoc | None]:
+        """The last two snapshots, oldest first. Used to report the most recent changes."""
+        files = self._files(framework)[-2:]
+        docs = [NormalizedDoc.model_validate(json.loads(f.read_text(encoding="utf-8"))["doc"])
+                for f in files]
+        if not docs:
+            return None, None
+        return (docs[0], docs[1]) if len(docs) == 2 else (None, docs[0])
+
     def save(self, doc: NormalizedDoc) -> Path:
         files = self._files(doc.framework)
         prev_hash = self._file_hash(files[-1]) if files else ""

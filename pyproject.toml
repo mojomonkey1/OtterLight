@@ -17,6 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.5", "bandit>=1.7", "pip-audit>=2.7"]
+aws = ["boto3>=1.34"]
 
 [project.scripts]
 otterlight = "otterlight.cli:main"
